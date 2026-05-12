@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FastFlips Academy — Repair Cost Estimator</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --surface2: #f0efe9;
+    --border: rgba(0,0,0,0.1);
+    --border2: rgba(0,0,0,0.18);
+    --text: #111;
+    --text2: #555;
+    --text3: #888;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --gold: #f5c518;
+    --gold-dark: #c9a200;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  .header {
+    background: #0a0a0a;
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .logo {
+    width: 46px; height: 46px;
+    background: var(--gold);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; font-weight: 700; color: #0a0a0a;
+    flex-shrink: 0;
+  }
+  .header-text h1 { font-size: 18px; font-weight: 600; color: #fff; }
+  .header-text p  { font-size: 12px; color: #666; margin-top: 2px; }
+  .badge {
+    margin-left: auto;
+    background: var(--gold); color: #0a0a0a;
+    font-size: 11px; font-weight: 600;
+    padding: 4px 12px; border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  /* Sq ft row */
+  .top-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 8px; margin-bottom: 0.25rem;
+  }
+  .sqft-row { display: flex; align-items: center; gap: 10px; }
+  .sqft-row label { font-size: 13px; color: var(--text2); }
+  .sqft-row input {
+    width: 110px; font-size: 14px;
+    padding: 6px 10px;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--text);
+    outline: none;
+  }
+  .sqft-row input:focus { border-color: var(--gold); }
+
+  /* Section label */
+  .section-label {
+    font-size: 11px; font-weight: 600; color: var(--text2);
+    text-transform: uppercase; letter-spacing: 0.8px;
+    margin: 1.25rem 0 0.6rem;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .section-label i { font-size: 14px; color: var(--gold); }
+
+  /* Items grid */
+  .items-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .item-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 0.85rem 1rem;
+    transition: border-color 0.15s;
+  }
+
+  .item-name {
+    font-size: 13px; font-weight: 600;
+    color: var(--text); margin-bottom: 8px;
+  }
+
+  .condition-row { display: flex; gap: 3px; }
+  .cond-btn {
+    flex: 1; padding: 4px 2px; font-size: 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px; cursor: pointer; text-align: center;
+    color: var(--text2);
+    background: var(--surface2);
+    transition: all 0.12s;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .cond-btn:hover { border-color: var(--border2); }
+  .cond-btn.active-none     { background: #e8f5e9; border-color: #4caf50; color: #2e7d32; font-weight: 600; }
+  .cond-btn.active-light    { background: #e3f2fd; border-color: #42a5f5; color: #0d47a1; font-weight: 600; }
+  .cond-btn.active-moderate { background: #fff8e1; border-color: #f5c518; color: #7c5c00; font-weight: 600; }
+  .cond-btn.active-heavy    { background: #fbe9e7; border-color: #ef5350; color: #b71c1c; font-weight: 600; }
+
+  .item-range {
+    font-size: 11px; color: var(--text3); margin-top: 6px;
+  }
+  .item-range.none-selected { color: #4caf50; font-weight: 600; }
+
+  /* Total box */
+  .total-box {
+    background: #0a0a0a;
+    border-radius: var(--radius-lg);
+    padding: 1.35rem 1.5rem;
+    margin-top: 1.5rem;
+  }
+  .total-label {
+    font-size: 11px; color: #555;
+    text-transform: uppercase; letter-spacing: 0.8px;
+    margin-bottom: 1rem;
+  }
+  .totals-row {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem; margin-bottom: 1rem;
+  }
+  .total-metric { text-align: center; }
+  .tval { font-size: 24px; font-weight: 600; color: #fff; }
+  .tval.yellow { color: var(--gold); }
+  .tval.green  { color: #4ade80; }
+  .tlbl { font-size: 11px; color: #555; margin-top: 3px; }
+
+  .breakdown-list {
+    border-top: 1px solid #1c1c1c;
+    padding-top: 0.75rem;
+    display: none;
+  }
+  .breakdown-list.show { display: block; }
+  .bl-row {
+    display: flex; justify-content: space-between;
+    font-size: 12px; color: #666; padding: 3px 0;
+  }
+  .bl-row span:last-child { color: #888; }
+  .bl-none { color: #4ade80 !important; }
+
+  .toggle-breakdown {
+    font-size: 12px; color: #555; cursor: pointer;
+    display: flex; align-items: center; gap: 5px;
+    background: none; border: none; padding: 0;
+    margin-bottom: 0.5rem; font-family: inherit;
+  }
+  .toggle-breakdown:hover { color: #888; }
+
+  /* Action row */
+  .action-row {
+    display: flex; gap: 0.75rem; margin-top: 1.25rem;
+  }
+  .btn-reset {
+    padding: 0.7rem 1.25rem;
+    background: transparent; color: var(--text2);
+    font-size: 13px; font-family: inherit;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-md); cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .btn-reset:hover { background: var(--surface2); }
+
+  .nothing { text-align: center; padding: 0.5rem; font-size: 12px; color: #444; }
+
+  /* Footer */
+  .footer {
+    text-align: center; font-size: 12px; color: var(--text3);
+    margin-top: 2rem; padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 520px) {
+    .items-grid { grid-template-columns: 1fr; }
+    .totals-row { grid-template-columns: 1fr 1fr; }
+    .header { flex-wrap: wrap; }
+    .badge { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="logo">FF</div>
+    <div class="header-text">
+      <h1>Repair Cost Estimator</h1>
+      <p>FastFlips Academy — pick a condition for each item</p>
+    </div>
+    <div class="badge">Student Tool</div>
+  </div>
+
+  <div class="top-bar">
+    <div class="section-label" style="margin:0">
+      <i class="ti ti-ruler-2"></i> Property size
+    </div>
+    <div class="sqft-row">
+      <label for="sqft">Sq ft</label>
+      <input type="number" id="sqft" placeholder="1,200" value="1200" oninput="rerender()" />
+    </div>
+  </div>
+
+  <div class="section-label"><i class="ti ti-home"></i> Exterior</div>
+  <div class="items-grid" id="grid-exterior"></div>
+
+  <div class="section-label"><i class="ti ti-building"></i> Major systems</div>
+  <div class="items-grid" id="grid-systems"></div>
+
+  <div class="section-label"><i class="ti ti-couch"></i> Interior</div>
+  <div class="items-grid" id="grid-interior"></div>
+
+  <div class="total-box">
+    <div class="total-label">Repair estimate summary</div>
+    <div class="totals-row">
+      <div class="total-metric">
+        <div class="tval yellow" id="t-low">$0</div>
+        <div class="tlbl">Low estimate</div>
+      </div>
+      <div class="total-metric">
+        <div class="tval" id="t-mid">$0</div>
+        <div class="tlbl">Mid estimate</div>
+      </div>
+      <div class="total-metric">
+        <div class="tval green" id="t-high">$0</div>
+        <div class="tlbl">High estimate</div>
+      </div>
+    </div>
+    <button class="toggle-breakdown" onclick="toggleBreakdown()">
+      <i class="ti ti-list" id="toggle-icon"></i>
+      <span id="toggle-label">Show breakdown</span>
+    </button>
+    <div class="breakdown-list" id="breakdown"></div>
+  </div>
+
+  <div class="action-row">
+    <button class="btn-reset" onclick="resetAll()">
+      <i class="ti ti-refresh"></i> Reset
+    </button>
+  </div>
+
+  <div class="footer">
+    &copy; FastFlips Academy &nbsp;·&nbsp; Repair estimates are approximate and may vary by market and contractor.
+  </div>
+
+</div>
+
+<script>
+const ITEMS = {
+  exterior: [
+    { id:'roof',      name:'Roof replacement',    unit:'sqft', low:3,    mid:5,    high:8,    hint:'Per sq ft of home' },
+    { id:'siding',    name:'Siding / stucco',     unit:'sqft', low:2,    mid:4,    high:7,    hint:'Per sq ft of home' },
+    { id:'windows',   name:'Windows',             unit:'each', low:300,  mid:500,  high:900,  hint:'Avg 10–15 windows' },
+    { id:'garage',    name:'Garage door',         unit:'flat', low:800,  mid:1500, high:2500, hint:'Single or double door' },
+    { id:'driveway',  name:'Driveway / concrete', unit:'flat', low:1500, mid:3000, high:6000, hint:'Patch to full replacement' },
+    { id:'landscape', name:'Landscaping / demo',  unit:'flat', low:500,  mid:2000, high:5000, hint:'Cleanup to full regrading' },
+  ],
+  systems: [
+    { id:'hvac',     name:'HVAC / AC system',  unit:'flat', low:3000, mid:6000,  high:12000, hint:'Repair to full replacement' },
+    { id:'electric', name:'Electrical panel',  unit:'flat', low:1500, mid:3500,  high:7000,  hint:'Panel upgrade or full rewire' },
+    { id:'plumbing', name:'Plumbing',          unit:'flat', low:1000, mid:4000,  high:10000, hint:'Minor repairs to repipe' },
+    { id:'water',    name:'Water heater',      unit:'flat', low:800,  mid:1200,  high:2000,  hint:'Standard to tankless' },
+    { id:'insulate', name:'Insulation',        unit:'sqft', low:1,    mid:2,     high:4,     hint:'Per sq ft of home' },
+    { id:'septic',   name:'Septic / sewer',    unit:'flat', low:500,  mid:3000,  high:10000, hint:'Pump to full replacement' },
+  ],
+  interior: [
+    { id:'kitchen',  name:'Kitchen remodel',   unit:'flat', low:5000, mid:15000, high:35000, hint:'Cosmetic to full gut' },
+    { id:'bath1',    name:'Full bathroom',     unit:'flat', low:3000, mid:8000,  high:18000, hint:'Per bathroom' },
+    { id:'bath2',    name:'Half bathroom',     unit:'flat', low:1500, mid:4000,  high:8000,  hint:'Per half bath' },
+    { id:'flooring', name:'Flooring',          unit:'sqft', low:2,    mid:5,     high:10,    hint:'Per sq ft of home' },
+    { id:'paint',    name:'Interior paint',    unit:'sqft', low:0.75, mid:1.5,   high:3,     hint:'Per sq ft of home' },
+    { id:'doors',    name:'Interior doors',    unit:'each', low:150,  mid:300,   high:600,   hint:'Avg 8–12 doors' },
+    { id:'drywall',  name:'Drywall / plaster', unit:'flat', low:500,  mid:2500,  high:7000,  hint:'Patches to full redo' },
+    { id:'basement', name:'Basement finish',   unit:'sqft', low:15,   mid:30,    high:60,    hint:'Per sq ft of basement' },
+  ]
+};
+
+const CONDITIONS = ['none','light','moderate','heavy'];
+const COND_LABELS = { none:'No repair', light:'Light', moderate:'Moderate', heavy:'Heavy' };
+
+const state = {};
+Object.values(ITEMS).flat().forEach(item => { state[item.id] = null; });
+
+function getSqft() { return parseFloat(document.getElementById('sqft').value) || 1200; }
+
+function getItemCost(item, cond) {
+  const sqft = getSqft();
+  const mult = item.unit === 'sqft' ? sqft : item.unit === 'each' ? 10 : 1;
+  if (cond === 'none')     return { low:0, mid:0, high:0 };
+  if (cond === 'light')    return { low: item.low*mult,       mid: item.low*mult*1.3,   high: item.mid*mult*0.6 };
+  if (cond === 'moderate') return { low: item.mid*mult*0.6,   mid: item.mid*mult,       high: item.mid*mult*1.5 };
+  return                          { low: item.mid*mult*1.2,   mid: item.high*mult*0.75, high: item.high*mult    };
+}
+
+function fmt(n) { return Math.round(n).toLocaleString(); }
+
+function renderSection(sectionKey, items) {
+  const container = document.getElementById('grid-' + sectionKey);
+  container.innerHTML = '';
+  items.forEach(item => {
+    const cond = state[item.id];
+    const card = document.createElement('div');
+    card.className = 'item-card';
+
+    const btnHtml = CONDITIONS.map(c => {
+      const cls = cond === c ? 'active-' + c : '';
+      return `<button class="cond-btn ${cls}" onclick="setCondition('${item.id}','${c}')">${COND_LABELS[c]}</button>`;
+    }).join('');
+
+    let rangeHtml = '';
+    if (cond === 'none') {
+      rangeHtml = `<div class="item-range none-selected">✓ No repair needed</div>`;
+    } else if (cond) {
+      const costs = getItemCost(item, cond);
+      rangeHtml = `<div class="item-range">~$${fmt(costs.low)} – $${fmt(costs.high)}&nbsp;·&nbsp;${item.hint}</div>`;
+    } else {
+      rangeHtml = `<div class="item-range" style="opacity:0.45">${item.hint}</div>`;
+    }
+
+    card.innerHTML = `<div class="item-name">${item.name}</div><div class="condition-row">${btnHtml}</div>${rangeHtml}`;
+    container.appendChild(card);
+  });
+}
+
+function setCondition(id, cond) {
+  state[id] = cond;
+  rerender();
+}
+
+function rerender() {
+  ['exterior','systems','interior'].forEach(s => renderSection(s, ITEMS[s]));
+  updateTotals();
+}
+
+function updateTotals() {
+  let tLow = 0, tMid = 0, tHigh = 0;
+  const lines = [];
+  Object.values(ITEMS).flat().forEach(item => {
+    const cond = state[item.id];
+    if (!cond) return;
+    const c = getItemCost(item, cond);
+    tLow += c.low; tMid += c.mid; tHigh += c.high;
+    lines.push({ name: item.name, condition: cond, mid: c.mid });
+  });
+
+  document.getElementById('t-low').textContent  = '$' + fmt(tLow);
+  document.getElementById('t-mid').textContent  = '$' + fmt(tMid);
+  document.getElementById('t-high').textContent = '$' + fmt(tHigh);
+
+  const bd = document.getElementById('breakdown');
+  bd.innerHTML = lines.length === 0
+    ? '<div class="nothing">No items assessed yet</div>'
+    : lines.map(l => `
+        <div class="bl-row">
+          <span>${l.name} <span style="color:#333;font-size:10px">(${COND_LABELS[l.condition]})</span></span>
+          <span class="${l.condition==='none'?'bl-none':''}">${l.condition==='none'?'$0':'$'+fmt(l.mid)}</span>
+        </div>`).join('');
+}
+
+let breakdownOpen = false;
+function toggleBreakdown() {
+  breakdownOpen = !breakdownOpen;
+  document.getElementById('breakdown').className = 'breakdown-list' + (breakdownOpen ? ' show' : '');
+  document.getElementById('toggle-label').textContent = breakdownOpen ? 'Hide breakdown' : 'Show breakdown';
+  document.getElementById('toggle-icon').className = breakdownOpen ? 'ti ti-chevron-up' : 'ti ti-list';
+}
+
+function resetAll() {
+  Object.keys(state).forEach(id => { state[id] = null; });
+  document.getElementById('sqft').value = '1200';
+  breakdownOpen = false;
+  document.getElementById('breakdown').className = 'breakdown-list';
+  document.getElementById('toggle-label').textContent = 'Show breakdown';
+  document.getElementById('toggle-icon').className = 'ti ti-list';
+  rerender();
+}
+
+rerender();
+</script>
+</body>
+</html>
